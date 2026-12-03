@@ -197,16 +197,18 @@ const FONDS={sable:{n:'Sable',c:'var(--f-sable)'},galets:{n:'Galets',c:'var(--f-
 const MOIS=['J','F','M','A','M','J','J','A','S','O','N','D'];
 const REGLE='Tailles minimales, quotas et périodes de remise à l’eau : à vérifier avant de partir (la réglementation évolue chaque année).';
 const SPECIES=[
-{id:'bar',nom:'Bar européen',lat:'Dicentrarchus labrax',taille:'35–70 cm',fonds:['sable','roche','vase','beton'],mois:[0,0,1,1,2,2,2,2,2,2,1,0],
- desc:'Le prédateur roi du bord. Il cherche le courant, les cassures et les zones d’eau mélangée : pointes de digue, estuaires, entrées de port.',
+{id:'bar',nom:'Bar européen',lat:'Dicentrarchus labrax',taille:'35–70 cm',fonds:['sable','roche','vase','beton'],mois:[1,1,1,2,2,2,2,2,2,2,2,2],
+ desc:'Le prédateur roi du bord. Il cherche le courant, les cassures et les zones d’eau mélangée : pointes de digue, estuaires, entrées de port. Présent à la côte presque toute l’année : très actif d’octobre à décembre, plus difficile de janvier à mars (reproduction au large).',
  leurres:[
   {t:'Shad souple 9–12 cm, tête plombée 10–21 g',c:'Récupération lente à mi-eau puis près du fond. Marquez des pauses sur la cassure ou dans le courant.'},
+  {t:'Hiver : leurres lents (octobre à décembre)',c:'Eau qui se refroidit : shad 9–12 cm en récupération très lente sur tête de 14 à 21 g, ou minnow suspending, surtout aux coefficients élevés et au crépuscule.'},
   {t:'Minnow flottant 11–14 cm',c:'Lancer en travers du courant, récupération lente avec petits twitchs. Très bon à l’aube et au crépuscule.'},
   {t:'Stickbait ou popper de surface',c:'Mer calme, nuit ou premières lueurs. Faites marcher le leurre sur place et laissez des pauses.'},
   {t:'Slug ou jig lesté (mer formée)',c:'Dans les vagues et les remous, tête plus lourde pour garder le contact avec le fond.'}],
  appats:['Arénicole (ver de vase)','Crabe vert en mue ou crabe mou','Lançon frais','Calamar ou seiche'],
+ regle:'Bar, Manche : en 2026, conservation interdite du 1er février au 31 mars (pêche en no-kill autorisée). Taille minimale 42 cm ; 2 bars par jour et par pêcheur au maximum au nord du 48e parallèle, sous conditions. Les dates de 2027 sont à vérifier.',
  apptech:'Montage coulissant, bas de ligne de 1 à 1,5 m. Lancer à 30–50 m derrière la barre ou à la pointe de digue, de préférence au montant.'},
-{id:'maquereau',nom:'Maquereau',lat:'Scomber scombrus',taille:'25–40 cm',fonds:['beton','roche','sable'],mois:[0,0,0,0,1,2,2,2,2,1,0,0],
+{id:'maquereau',nom:'Maquereau',lat:'Scomber scombrus',taille:'25–40 cm',fonds:['beton','roche','sable'],mois:[0,0,0,0,1,2,2,2,2,1,1,0],
  desc:'Poisson de banc de passage. Les jetées et falaises sont idéales quand l’eau est claire et les petits poissons en surface.',
  leurres:[
   {t:'Plumes / sabiki (5 à 6 hameçons)',c:'Lancer loin, laisser couler 2 à 3 secondes, récupération vive par saccades. Cherchez les bancs (oiseaux, remous).'},
@@ -214,7 +216,7 @@ const SPECIES=[
   {t:'Petit jig 20–40 g',c:'Lancer long, laisser filer, remonter en tirant de grands coups.'}],
  appats:['Lamelle de maquereau','Lanière de calamar','Lançon'],
  apptech:'Ligne légère sous flotteur ou montage à plusieurs hameçons ; appât en lamelle brillante.'},
-{id:'lieu',nom:'Lieu jaune',lat:'Pollachius pollachius',taille:'30–60 cm',fonds:['roche','beton'],mois:[1,1,1,1,1,1,2,2,2,2,1,1],
+{id:'lieu',nom:'Lieu jaune',lat:'Pollachius pollachius',taille:'30–60 cm',fonds:['roche','beton'],mois:[2,2,2,1,1,1,1,1,1,1,1,1],
  desc:'Chasse au pied des roches, des enrochements et des digues, souvent à mi-eau, surtout sur courant.',
  leurres:[
   {t:'Shad 8–12 cm, tête plombée 14–28 g',c:'Laisser couler au pied de la roche ou de la digue, remonter par à-coups doux.'},
@@ -227,7 +229,7 @@ const SPECIES=[
  leurres:[{t:'Rarement au leurre',c:'Quelques prises à la mouche ou au micro-leurre. La pêche à l’appât reste de loin la plus efficace.'}],
  appats:['Pain trempé','Pâte à base de farine et de pain','Ver de vase'],
  apptech:'Ligne fine (12 à 16/100), petit hameçon, amorçage au pain en continu près de la zone de nourrissage.'},
-{id:'plie',nom:'Plie',lat:'Pleuronectes platessa',taille:'25–45 cm',fonds:['sable','vase'],mois:[2,1,1,1,1,0,0,0,1,1,2,2],
+{id:'plie',nom:'Plie',lat:'Pleuronectes platessa',taille:'25–45 cm',fonds:['sable','vase'],mois:[2,2,2,1,1,0,0,0,1,2,2,2],
  desc:'Poisson plat des fonds de sable et de vase. Meilleure en automne et en hiver, à marée montante.',
  leurres:[{t:'Rarement au leurre',c:'Petit shad 5–8 cm sur tête plombée légère, traîné lentement sur le fond, peut fonctionner à l’occasion.'}],
  appats:['Ver de vase','Coque','Ver américain'],
@@ -246,7 +248,7 @@ const SPECIES=[
   {t:'Crevette artificielle sur flotteur',c:'Dans les ports, dérive lente au courant de marée.'}],
  appats:['Crevette vivante','Petit poisson sur montage à seiche'],
  apptech:'Pêche de nuit près des lumières. Ferrer en douceur, puis récupérer sans à-coups.'},
-{id:'daurade',nom:'Daurade royale',lat:'Sparus aurata',taille:'30–50 cm',fonds:['roche','sable','beton'],mois:[0,0,0,0,0,1,2,2,2,1,0,0],
+{id:'daurade',nom:'Daurade royale',lat:'Sparus aurata',taille:'30–50 cm',fonds:['roche','sable','beton'],mois:[0,0,0,0,0,1,1,1,1,0,0,0],
  desc:'Visiteuse estivale des fonds mixtes sable et roche. Plutôt rare en baie de Seine, elle se pêche surtout à l’appât.',
  leurres:[{t:'Rarement au leurre',c:'Petit jig ou texas léger sur fond mixte, mais l’appât est largement plus productif.'}],
  appats:['Moule','Coque','Ver','Crabe'],
@@ -274,21 +276,50 @@ const SPECIES=[
  desc:'Petit gadidé de bancs qui arrive à l’automne près des ports et plages.',
  leurres:[{t:'Rarement au leurre',c:'Petit shad 5 cm sur tête plombée légère, fond de port la nuit.'}],
  appats:['Ver','Crevette','Calamar'],
- apptech:'Montage fond avec petits hameçons, pêche de nuit dans les ports.'}
+ apptech:'Montage fond avec petits hameçons, pêche de nuit dans les ports.'},
+{id:'dorade-grise',nom:'Dorade grise',lat:'Spondyliosoma cantharus',taille:'25–40 cm',fonds:['roche','beton'],mois:[2,2,1,1,1,1,1,1,1,2,2,2],
+ desc:'Aussi appelée griset. Elle fréquente les enrochements, les épaves et les fonds rocheux. D’après le calendrier régional consulté, elle est bonne d’octobre à février.',
+ leurres:[{t:'Rarement au leurre',c:'Petit jig ou texas léger près des roches possible, mais l’appât reste largement plus productif.'}],
+ appats:['Crevette','Ver de mer','Moule'],
+ apptech:'Pêche à soutenir ou à la calée près des roches et des enrochements, bas de ligne assez fin et petits hameçons.'},
+{id:'congre',nom:'Congre',lat:'Conger conger',taille:'60–150 cm',fonds:['beton','roche'],mois:[1,1,1,1,1,1,1,1,1,2,2,2],
+ desc:'Vit dans les failles, les enrochements et les ouvrages portuaires. Se pêche surtout le soir et la nuit, avec un matériel robuste. D’après le calendrier régional consulté, il est bon d’octobre à décembre.',
+ leurres:[{t:'Pas au leurre',c:'Le congre se pêche à l’appât, à la calée, sur un poste tenu au pied des roches ou des ouvrages.'}],
+ appats:['Maquereau frais','Calamar ou seiche','Poisson frais en morceaux'],
+ apptech:'Montage très robuste, bas de ligne court et fort, pêche à la calée au pied des ouvrages. Attention aux dents lors de la sortie du poisson.'}
 ];
 const SP=id=>SPECIES.find(s=>s.id===id);
 const SPOTS=[
-{id:'hav-digue',nom:'Digue nord du Havre',lat:49.488,lon:0.093,fonds:['beton','roche'],expo:'expose',stage:'mont',tideBias:1,esp:['bar','lieu','maquereau','seiche','tacaud'],note:'Pointe de digue exposée : le courant de marée y est marqué, surtout aux gros coefficients.'},
-{id:'hav-plage',nom:'Plage du Havre',lat:49.497,lon:0.09,fonds:['galets'],expo:'expose',stage:'mont',tideBias:1,esp:['bar','flet','plie','maquereau'],note:'Plage de galets : pêche au montant dans les creux, à la tombée de la nuit.'},
-{id:'heve',nom:'Cap de la Hève',lat:49.512,lon:0.066,fonds:['roche'],expo:'expose',stage:'desc',tideBias:1.05,esp:['bar','lieu','vieille','orphie'],note:'Fond rocheux avec algues : lancer prudemment et pêcher au-dessus des roches.'},
-{id:'etretat',nom:'Falaises d’Étretat',lat:49.706,lon:0.198,fonds:['galets','roche'],expo:'expose',stage:'mont',tideBias:1,esp:['maquereau','bar','lieu','vieille','chinchard'],note:'Falaises et plage de galets : attention aux horaires de marée pour regagner la plage.'},
-{id:'fecamp',nom:'Jetée de Fécamp',lat:49.763,lon:0.368,fonds:['beton'],expo:'expose',stage:'mont',tideBias:1,esp:['bar','maquereau','lieu','tacaud','seiche'],note:'Longue jetée de port : très bon spot de nuit sous les lumières.'},
-{id:'honfleur',nom:'Embouchure de Honfleur',lat:49.426,lon:0.224,fonds:['vase'],expo:'abrite',stage:'desc',tideBias:1.15,esp:['bar','flet','mulet','plie'],note:'Estuaire : le courant y est très fort, privilégier le flot et le jusant.'},
-{id:'pont',nom:'Pont de Normandie (rive sud)',lat:49.434,lon:0.268,fonds:['vase'],expo:'abrite',stage:'desc',tideBias:1.15,esp:['bar','mulet','flet'],note:'Eau mélangée de l’estuaire : jouer des tombants et des piles à marée descendante.'},
-{id:'trouville',nom:'Jetée de Trouville',lat:49.372,lon:0.078,fonds:['sable','beton'],expo:'abrite',stage:'mont',tideBias:1,esp:['bar','flet','plie','maquereau','seiche'],note:'Jetée à l’entrée de la Touques : bar et seiche au crépuscule.'},
-{id:'deauville',nom:'Plage de Deauville',lat:49.362,lon:0.066,fonds:['sable'],expo:'expose',stage:'mont',tideBias:1,esp:['bar','plie','tacaud','flet'],note:'Grande plage de sable : cherchez les gouttières et les bancs, au montant.'},
-{id:'villers',nom:'Villers-sur-Mer',lat:49.33,lon:0.0,fonds:['sable','roche'],expo:'expose',stage:'mont',tideBias:1,esp:['bar','plie','lieu','maquereau','vieille'],note:'Sable et roches : posez le leurre entre les deux, au montant.'},
-{id:'houlgate',nom:'Houlgate – Vaches Noires',lat:49.305,lon:-0.065,fonds:['roche'],expo:'expose',stage:'desc',tideBias:1,esp:['bar','vieille','lieu'],note:'Fond rocheux et blocs : technique légère (LRF) très efficace.'}
+{id:'hav-digue',nom:'Digue nord du Havre',lat:49.48861,lon:0.09171,pos:'ok',fonds:['beton'],expo:'expose',stage:'mont',tideBias:1,esp:['bar','maquereau','congre'],
+ note:'Brise-lames du XIXe siècle qui protège l’entrée du port ; une passerelle permet d’observer l’entrée des navires. Très exposée au vent et à la houle, courant marqué à l’entrée du port : prudence.',
+ src:'position : aroundus.com ; espèces : spot-de-peche.com'},
+{id:'hav-plage',nom:'Plage du Havre',lat:49.49501,lon:0.0926,pos:'ok',fonds:['galets'],expo:'expose',stage:'mont',tideBias:1,esp:['bar','maquereau'],
+ note:'Longue plage de galets ouverte à la houle : pêche au lancer ou au surfcasting, de préférence au montant et à la tombée de la nuit.',
+ src:'position : fishipedia.fr ; bar signalé sur la plage : cherifaistesvalises.com'},
+{id:'etretat',nom:'Plage d’Étretat et pied des falaises',lat:49.7078,lon:0.2022,pos:'approx',fonds:['galets','roche'],expo:'expose',stage:'mont',tideBias:1,esp:['bar','maquereau','lieu','dorade-grise'],
+ note:'Plage de galets entre les falaises d’Aval et d’Amont, sans jetée. On pêche depuis la plage et, à marée basse, au pied des falaises où roches et eau plus profonde attirent les poissons. Marée montante conseillée ; surveillez l’horaire pour ne pas être coupé du retour.',
+ src:'myweekend.fr, maisondelamouche.fr, comptoirdespecheurs.com, spot-de-peche.com'},
+{id:'fecamp-estacade',nom:'Estacade nord de Fécamp',lat:49.7640,lon:0.3660,pos:'approx',fonds:['beton'],expo:'expose',stage:'mont',tideBias:1,esp:['bar','maquereau'],
+ note:'Jetée (estacade) nord à l’entrée du port, pêchée au lancer et aux plumes. Les abords du port offrent souvent des conditions plus abritées que les plages voisines quand la mer est agitée.',
+ src:'tendanceouest.com (estacade nord), spot-de-peche.com, myweekend.fr'},
+{id:'honfleur-jetee',nom:'Jetée de Honfleur',lat:49.4250,lon:0.2335,pos:'approx',fonds:['beton','vase'],expo:'abrite',stage:'desc',tideBias:1.15,esp:['bar','plie','maquereau'],
+ note:'Jetée de l’avant-port, à l’entrée de l’estuaire de la Seine : courant fort, eau chargée. Pêche à la calée ou au lancer. Ramassage de coquillages interdit de Trouville à Honfleur selon les sources : vérifiez les arrêtés.',
+ src:'chtipecheur.com, spot-de-peche.com'},
+{id:'honfleur-butin',nom:'Plage du Butin (Honfleur)',lat:49.4232,lon:0.2180,pos:'approx',fonds:['sable','vase'],expo:'abrite',stage:'desc',tideBias:1.15,esp:['bar','plie'],
+ note:'Plage pratiquée au surfcasting, alimentée par la Seine : eau mélangée et chargée. La pêche à l’appât (ver, crabe) y est souvent plus efficace qu’au leurre clair.',
+ src:'chtipecheur.com, spot-de-peche.com'},
+{id:'trouville-plage',nom:'Plage de Trouville (Roches Noires)',lat:49.3725,lon:0.0870,pos:'approx',fonds:['sable'],expo:'expose',stage:'mont',tideBias:1,esp:['bar','plie','maquereau'],
+ note:'Plage de surfcasting bordée de falaises, qui s’étend vers Villerville. La nuit, pêche possible sur les reflets des lampadaires ; hors saison, visez les coefficients de 90 et plus. Ramassage de coquillages interdit de Trouville à Honfleur selon les sources.',
+ src:'chtipecheur.com, pesketaer.fr, spot-de-peche.com'},
+{id:'trouville-jetee',nom:'Jetée du port de Trouville-Deauville',lat:49.3722,lon:0.0775,pos:'approx',fonds:['beton','sable'],expo:'abrite',stage:'mont',tideBias:1,esp:['bar','maquereau','plie'],
+ note:'Entrée du port de la Touques : courant marqué à marée, pêche au lancer ou à la calée selon le coefficient.',
+ src:'spot-de-peche.com'},
+{id:'deauville-plage',nom:'Plage de Deauville',lat:49.3668,lon:0.0715,pos:'approx',fonds:['sable'],expo:'expose',stage:'mont',tideBias:1,esp:['bar','maquereau'],
+ note:'Bancs de sable : cherchez les gouttières. Au crépuscule, minnow noir récupéré lentement.',
+ src:'pesketaer.fr, cherifaistesvalises.com, spot-de-peche.com'},
+{id:'villers-plage',nom:'Plage de Villers-sur-Mer',lat:49.3290,lon:-0.0010,pos:'approx',fonds:['sable'],expo:'expose',stage:'mont',tideBias:1,esp:['plie','bar'],
+ note:'Plage de surfcasting : plie aux appâts sur le sable, bar au montant.',
+ src:'spot-de-peche.com'}
 ];
 const PORTS=[{id:'honfleur',nom:'Honfleur',lat:49.418,lon:0.235},{id:'havre',nom:'Le Havre',lat:49.49,lon:0.108},{id:'trouville',nom:'Trouville-Deauville',lat:49.366,lon:0.075},{id:'etretat',nom:'Étretat',lat:49.708,lon:0.205},{id:'fecamp',nom:'Fécamp',lat:49.762,lon:0.372}];
 const COAST=[[-0.15,49.285,'sable'],[-0.11,49.295,'sable'],[-0.06,49.31,'roche'],[0.00,49.33,'sable'],[0.04,49.355,'sable'],[0.08,49.375,'sable'],[0.14,49.40,'vase'],[0.23,49.425,'vase'],[0.28,49.435,'vase'],[0.20,49.455,'vase'],[0.13,49.472,'beton'],[0.095,49.487,'galets'],[0.066,49.512,'roche'],[0.08,49.55,'roche'],[0.14,49.62,'galets'],[0.20,49.707,'galets'],[0.31,49.74,'galets'],[0.37,49.762,'beton'],[0.45,49.785,'galets']];
@@ -419,7 +450,7 @@ function spotSheet(id){
    +(sp.fonds.length?'<div><h4>Nature des fonds</h4><div class="chips">'+sp.fonds.map(f=>'<span class="chip"><i class="dot" style="background:'+fond(f).c+'"></i>'+fond(f).n+'</span>').join('')+'</div></div>':'')
    +'<div><h4>Espèces ce mois-ci</h4><div class="chips">'+(pres.length?pres.map(x=>'<span class="chip">'+x.nom+(x.mois[m]===2?' ●':'')+'</span>').join(''):'<span class="muted small">Peu d’activité attendue.</span>')+'</div></div>'
    +(top?'<div class="card"><h4>Que lancer ici ? ('+top.nom+')</h4>'+top.leurres.slice(0,2).map(l=>'<div class="tip"><b>'+l.t+'</b><span class="muted">'+l.c+'</span></div>').join('')+'<div class="tip"><b>Appâts</b><span class="muted">'+top.appats.slice(0,3).join(', ')+'</span></div></div>':'')
-   +'<div class="note">'+esc(sp.note)+'</div>'
+   +'<div class="note">'+esc(sp.note)+'</div>'+(sp.src?'<div class="small muted">Fiche établie d’après : '+esc(sp.src)+'.</div>':'')+(sp.my?'':'<div class="small muted">'+(sp.pos==='ok'?'Position relevée.':'Position approximative : vérifiez sur le satellite.')+'</div>')
    +'<div class="grid2"><a class="btn" href="'+route(sp.lat,sp.lon)+'" target="_blank" rel="noopener">Itinéraire</a><button class="btn" data-fly="'+sp.lon+','+sp.lat+'">Zoomer ici</button></div>'
    +(sp.my?'<button class="btn block" data-del="'+sp.id+'">Supprimer ce spot</button>':'')+'</div>');
 }
