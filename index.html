@@ -86,7 +86,8 @@ body.z11 .mk .mn{display:block}
     <label class="opt"><input type="radio" name="base" value="osm"><span>Plan détaillé<small>OpenStreetMap : chemins, parkings, accès</small></span></label>
   </div>
   <div class="grp"><h4>Mer</h4>
-    <label class="opt"><input type="checkbox" id="l-marks"><span>Balisage maritime<small>Bouées, phares, digues, épaves (OpenSeaMap)</small></span></label>
+    <label class="opt"><input type="checkbox" id="l-marks"><span>Balisage (indicatif, non officiel)<small>OpenSeaMap, données de bénévoles : peut être incomplet ou périmé</small></span></label>
+    <div class="note" style="margin:0 4px 8px 30px;font-size:12px">⚠ Ne sert pas à naviguer. Référence officielle : cartes du Shom et Livre des feux.</div>
     <label class="opt"><input type="checkbox" id="l-bathy"><span>Profondeur en couleurs<small>Bathymétrie EMODnet</small></span></label>
     <label class="opt"><input type="checkbox" id="l-contours"><span>Courbes de profondeur<small>Isobathes EMODnet</small></span></label>
     <label class="opt"><input type="checkbox" id="l-substrate"><span>Nature des fonds<small>Sable, vase, roche… (EMODnet Géologie)</small></span></label>
@@ -350,7 +351,7 @@ function boot(){
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
-const prefs=Object.assign({base:'sat',marks:true,bathy:false,contours:false,substrate:false,spots:true,op:0.6},store.get('estran.map.prefs',{}));
+const prefs=Object.assign({base:'sat',marks:false,bathy:false,contours:false,substrate:false,spots:true,op:0.6},Object.assign({},store.get('estran.map.prefs',{}),{marks:(store.get('estran.map.prefs',{}).marksv2===true)}));
 let mySpots=store.get('estran.myspots',[]),posOv=store.get('estran.spotpos',{}),moving=null,user=null,markers=[],toastT=null;
 const warned={};
 
@@ -365,7 +366,7 @@ const STYLE={version:8,sources:{
   bathy:{type:'raster',tiles:[wms(EMOD_BATHY,LAYER_BATHY)],tileSize:256,attribution:'Bathymétrie © EMODnet'},
   contours:{type:'raster',tiles:[wms(EMOD_BATHY,LAYER_CONTOURS)],tileSize:256,attribution:'Isobathes © EMODnet'},
   substrate:{type:'raster',tiles:[wms(EMOD_GEO,LAYER_SUBSTRATE)],tileSize:256,attribution:'Fonds © EMODnet Géologie'},
-  seamark:{type:'raster',tiles:['https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png'],tileSize:256,maxzoom:18,attribution:'Balisage © OpenSeaMap'}},
+  seamark:{type:'raster',tiles:['https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png'],tileSize:256,maxzoom:18,attribution:'Balisage indicatif © OpenSeaMap (non officiel)'}},
  layers:[
   {id:'sat',type:'raster',source:'sat'},
   {id:'osm',type:'raster',source:'osm',layout:{visibility:'none'}},
@@ -415,7 +416,7 @@ function syncPanel(){
 function closePanel(){$('panel').hidden=true;$('btnLayers').setAttribute('aria-expanded','false');}
 $('btnLayers').addEventListener('click',()=>{const h=$('panel').hidden;$('panel').hidden=!h;$('btnLayers').setAttribute('aria-expanded',String(h));if(h)closeSheet();});
 document.querySelectorAll('input[name=base]').forEach(r=>r.addEventListener('change',()=>{prefs.base=r.value;applyLayers();}));
-[['l-marks','marks'],['l-bathy','bathy'],['l-contours','contours'],['l-substrate','substrate'],['l-spots','spots']].forEach(p=>$(p[0]).addEventListener('change',e=>{prefs[p[1]]=e.target.checked;applyLayers();}));
+[['l-marks','marks'],['l-bathy','bathy'],['l-contours','contours'],['l-substrate','substrate'],['l-spots','spots']].forEach(p=>$(p[0]).addEventListener('change',e=>{prefs[p[1]]=e.target.checked;if(p[1]==='marks')prefs.marksv2=e.target.checked;applyLayers();}));
 $('op').addEventListener('input',e=>{prefs.op=e.target.value/100;applyLayers();});
 $('exp').addEventListener('click',async()=>{
   const o={};Object.keys(posOv).forEach(k=>{o[k]=[+posOv[k].lat.toFixed(5),+posOv[k].lon.toFixed(5)];});
