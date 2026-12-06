@@ -95,6 +95,7 @@ body.z11 .mk .mn{display:block}
     <label class="opt"><input type="checkbox" id="l-spots"><span>Spots et mes spots<small>Pastille = activité estimée maintenant</small></span></label>
   </div>
   <div class="field"><label for="op">Opacité des couches de données</label><input id="op" type="range" min="20" max="100" step="5"></div>
+  <div class="field" style="margin-top:14px"><button class="btn block" id="exp">Copier mes positions corrigées</button><div class="note" id="expout" hidden></div></div>
 </aside>
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="false"><div class="grab"></div><div id="sheetbody"></div></div>
 <div id="toast" hidden></div>
@@ -172,18 +173,35 @@ const COMPASS=['N','NE','E','SE','S','SO','O','NO'];
 const compass=d=>COMPASS[Math.round(d/45)%8];
 function actParts(t,spot){
   const ti=tideInfo(t),cur=Math.abs(Math.sin(2*Math.PI*ti.ph));
-  let tide=0.2+0.8*cur;
-  if(spot){tide*=spot.tideBias||1;if(spot.stage&&((spot.stage==='mont'&&ti.rising)||(spot.stage==='desc'&&!ti.rising)))tide*=1.12;}
+  /* La marée compte différemment selon le type de poste (0 = pleine mer, 0,5 = basse mer) */
+  const g=(p,w)=>{const d=Math.abs(ti.ph-p),dd=Math.min(d,1-d);return Math.exp(-dd*dd/(2*w*w));};
+  const kind=spot&&spot.kind;
+  let tide;
+  if(kind==='plage')tide=0.25+0.75*Math.max(g(0.88,0.11),0.55*g(0.62,0.1));
+  else if(kind==='estuaire')tide=0.25+0.75*Math.max(g(0.28,0.12),0.7*g(0.78,0.12));
+  else{tide=0.2+0.8*cur;if(spot&&spot.stage&&((spot.stage==='mont'&&ti.rising)||(spot.stage==='desc'&&!ti.rising)))tide*=1.12;}
+  if(spot)tide*=spot.tideBias||1;
   tide=clamp(tide,0,1);
   const coef=coefAt(t),coefP=1-Math.min(1,Math.abs(coef-80)/55);
   const s=sun(t),dm=Math.min(Math.abs(t-s.rise),Math.abs(t-s.set))/60000,twi=Math.exp(-Math.pow(dm/80,2));
-  const night=t<s.rise-30*60000||t>s.set+30*60000,light=Math.max(twi,night?0.5:0.3);
+  const night=t<s.rise-30*60000||t>s.set+30*60000;
+  let light=Math.max(twi,night?0.5:0.3);
+  if(spot&&spot.lit&&night)light=Math.max(light,0.8);
   const sol=solunarAt(t),w=wx(t),dp=w.dp;
   const pres=dp<-2?1:dp<-0.5?0.9:dp<=0.8?0.7:dp<=2?0.5:0.4;
-  let sea=1-clamp((w.wind-22)/25,0,1),swP=w.swell<0.4?0.6:w.swell<=1.6?1:1-clamp((w.swell-1.6)/1.4,0,1);
-  if(spot&&spot.expo==='abrite'){swP=Math.max(swP,0.8);sea=Math.max(sea,0.6+0.4*sea);}
-  const seaP=0.5*sea+0.5*swP,parts={tide:tide,coef:coefP,light:light,sol:sol,pres:pres,sea:seaP};
-  const score=Math.round(100*(0.28*tide+0.14*coefP+0.18*light+0.14*sol+0.10*pres+0.16*seaP));
+  /* Exposition locale : on=1 vent de mer (plein sur la côte), on=0 vent de terre */
+  let windL=w.wind,swellL=w.swell;
+  if(spot&&spot.facing!=null){
+    const on=(Math.cos((w.dir-spot.facing)*RAD)+1)/2;
+    windL=w.wind*(0.75+0.5*on);
+    swellL=w.swell*(spot.expo==='abrite'?0.4:1)*(0.45+0.55*on);
+  }
+  const sea=1-clamp((windL-14)/26,0,1),swP=swellL<0.3?0.7:swellL<=1.0?1:1-clamp((swellL-1.0)/1.6,0,1);
+  const seaP=0.5*sea+0.5*swP;
+  let fauna=0.5;
+  if(spot&&spot.esp){const m=monthOf(t);fauna=Math.max.apply(null,spot.esp.map(id=>{const e=SP(id);return e?e.mois[m]/2:0;}));}
+  const parts={tide:tide,coef:coefP,light:light,sol:sol,pres:pres,sea:seaP,fauna:fauna};
+  const score=Math.round(100*(0.26*tide+0.13*coefP+0.16*light+0.13*sol+0.09*pres+0.15*seaP+0.08*fauna));
   return {score:score,parts:parts,ti:ti,coef:coef,w:w,night:night,twi:twi};
 }
 function series(t0,n,spot){const o=[];for(let i=0;i<n;i++){const t=t0+i*H;o.push({t:t,score:actParts(t+H/2,spot).score});}return o;}
@@ -290,36 +308,36 @@ const SPECIES=[
 ];
 const SP=id=>SPECIES.find(s=>s.id===id);
 const SPOTS=[
-{id:'hav-digue',nom:'Digue nord du Havre',lat:49.48861,lon:0.09171,pos:'ok',fonds:['beton'],expo:'expose',stage:'mont',tideBias:1,esp:['bar','maquereau','congre'],
+{id:'hav-digue',kind:'digue',nom:'Digue nord du Havre',lat:49.48861,lon:0.09171,pos:'ouvrage',facing:295,fonds:['beton'],expo:'expose',stage:'mont',tideBias:1,esp:['bar','maquereau','congre'],
  note:'Brise-lames du XIXe siècle qui protège l’entrée du port ; une passerelle permet d’observer l’entrée des navires. Très exposée au vent et à la houle, courant marqué à l’entrée du port : prudence.',
  src:'position : aroundus.com ; espèces : spot-de-peche.com'},
-{id:'hav-plage',nom:'Plage du Havre',lat:49.49501,lon:0.0926,pos:'ok',fonds:['galets'],expo:'expose',stage:'mont',tideBias:1,esp:['bar','maquereau'],
+{id:'hav-plage',kind:'plage',nom:'Plage du Havre',lat:49.49501,lon:0.0926,pos:'plage',facing:270,fonds:['galets'],expo:'expose',stage:'mont',tideBias:1,esp:['bar','maquereau'],
  note:'Longue plage de galets ouverte à la houle : pêche au lancer ou au surfcasting, de préférence au montant et à la tombée de la nuit.',
  src:'position : fishipedia.fr ; bar signalé sur la plage : cherifaistesvalises.com'},
-{id:'etretat',nom:'Plage d’Étretat et pied des falaises',lat:49.7078,lon:0.2022,pos:'approx',fonds:['galets','roche'],expo:'expose',stage:'mont',tideBias:1,esp:['bar','maquereau','lieu','dorade-grise'],
+{id:'etretat',kind:'plage',nom:'Plage d’Étretat et pied des falaises',lat:49.70756,lon:0.20033,pos:'plage',facing:290,fonds:['galets','roche'],expo:'expose',stage:'mont',tideBias:1,esp:['bar','maquereau','lieu','dorade-grise'],
  note:'Plage de galets entre les falaises d’Aval et d’Amont, sans jetée. On pêche depuis la plage et, à marée basse, au pied des falaises où roches et eau plus profonde attirent les poissons. Marée montante conseillée ; surveillez l’horaire pour ne pas être coupé du retour.',
- src:'myweekend.fr, maisondelamouche.fr, comptoirdespecheurs.com, spot-de-peche.com'},
-{id:'fecamp-estacade',nom:'Estacade nord de Fécamp',lat:49.7640,lon:0.3660,pos:'approx',fonds:['beton'],expo:'expose',stage:'mont',tideBias:1,esp:['bar','maquereau'],
- note:'Jetée (estacade) nord à l’entrée du port, pêchée au lancer et aux plumes. Les abords du port offrent souvent des conditions plus abritées que les plages voisines quand la mer est agitée.',
- src:'tendanceouest.com (estacade nord), spot-de-peche.com, myweekend.fr'},
-{id:'honfleur-jetee',nom:'Jetée de Honfleur',lat:49.4250,lon:0.2335,pos:'approx',fonds:['beton','vase'],expo:'abrite',stage:'desc',tideBias:1.15,esp:['bar','plie','maquereau'],
- note:'Jetée de l’avant-port, à l’entrée de l’estuaire de la Seine : courant fort, eau chargée. Pêche à la calée ou au lancer. Ramassage de coquillages interdit de Trouville à Honfleur selon les sources : vérifiez les arrêtés.',
- src:'chtipecheur.com, spot-de-peche.com'},
-{id:'honfleur-butin',nom:'Plage du Butin (Honfleur)',lat:49.4232,lon:0.2180,pos:'approx',fonds:['sable','vase'],expo:'abrite',stage:'desc',tideBias:1.15,esp:['bar','plie'],
+ src:'position : fishipedia.fr ; pêche : myweekend.fr, maisondelamouche.fr, comptoirdespecheurs.com, spot-de-peche.com'},
+{id:'fecamp-jetee',kind:'digue',nom:'Jetée nord de Fécamp',lat:49.76667,lon:0.36333,pos:'ouvrage',facing:315,fonds:['beton'],expo:'expose',stage:'mont',tideBias:1,esp:['bar','maquereau'],
+ note:'Jetée (estacade) nord de l’entrée du port, pêchée au lancer et aux plumes. Les abords du port offrent souvent des conditions plus abritées que les plages voisines quand la mer est agitée.',
+ src:'position : lighthousedigest.com (feu de la jetée nord) ; pêche : tendanceouest.com, spot-de-peche.com, myweekend.fr'},
+{id:'honfleur-jetee',kind:'estuaire',nom:'Jetée de l’Est de Honfleur',lat:49.42313,lon:0.2351,pos:'ouvrage',facing:330,fonds:['beton','vase'],expo:'abrite',stage:'desc',tideBias:1.15,esp:['bar','plie','maquereau'],
+ note:'Jetée à l’entrée de l’avant-port, au bord de l’estuaire de la Seine : courant fort, eau chargée. Pêche à la calée ou au lancer. Ramassage de coquillages interdit de Trouville à Honfleur selon les sources : vérifiez les arrêtés.',
+ src:'position : marinetraffic.com (feu de la jetée de l’Est) ; pêche : chtipecheur.com, spot-de-peche.com'},
+{id:'honfleur-butin',kind:'estuaire',nom:'Plage du Butin (Honfleur)',lat:49.41966,lon:0.19628,pos:'plage',facing:350,fonds:['sable','vase'],expo:'abrite',stage:'desc',tideBias:1.15,esp:['bar','plie'],
  note:'Plage pratiquée au surfcasting, alimentée par la Seine : eau mélangée et chargée. La pêche à l’appât (ver, crabe) y est souvent plus efficace qu’au leurre clair.',
- src:'chtipecheur.com, spot-de-peche.com'},
-{id:'trouville-plage',nom:'Plage de Trouville (Roches Noires)',lat:49.3725,lon:0.0870,pos:'approx',fonds:['sable'],expo:'expose',stage:'mont',tideBias:1,esp:['bar','plie','maquereau'],
+ src:'position : aroundus.com ; pêche : chtipecheur.com, spot-de-peche.com'},
+{id:'trouville-plage',kind:'plage',nom:'Plage des Roches Noires (Trouville)',lat:49.37793,lon:0.08916,pos:'plage',facing:355,lit:true,fonds:['sable'],expo:'expose',stage:'mont',tideBias:1,esp:['bar','plie','maquereau'],
  note:'Plage de surfcasting bordée de falaises, qui s’étend vers Villerville. La nuit, pêche possible sur les reflets des lampadaires ; hors saison, visez les coefficients de 90 et plus. Ramassage de coquillages interdit de Trouville à Honfleur selon les sources.',
- src:'chtipecheur.com, pesketaer.fr, spot-de-peche.com'},
-{id:'trouville-jetee',nom:'Jetée du port de Trouville-Deauville',lat:49.3722,lon:0.0775,pos:'approx',fonds:['beton','sable'],expo:'abrite',stage:'mont',tideBias:1,esp:['bar','maquereau','plie'],
- note:'Entrée du port de la Touques : courant marqué à marée, pêche au lancer ou à la calée selon le coefficient.',
- src:'spot-de-peche.com'},
-{id:'deauville-plage',nom:'Plage de Deauville',lat:49.3668,lon:0.0715,pos:'approx',fonds:['sable'],expo:'expose',stage:'mont',tideBias:1,esp:['bar','maquereau'],
+ src:'position : fishipedia.fr ; pêche : chtipecheur.com, pesketaer.fr, spot-de-peche.com'},
+{id:'trouville-jetee',kind:'digue',nom:'Jetées du port de Trouville-Deauville',lat:49.3667,lon:0.0754,pos:'ouvrage',facing:0,fonds:['beton','sable'],expo:'expose',stage:'mont',tideBias:1,esp:['bar','maquereau','plie'],
+ note:'Entrée du port de la Touques : courant marqué à marée, pêche au lancer ou à la calée selon le coefficient. D’après une fiche en ligne, la jetée côté Deauville est fermée à la circulation (état dégradé) : vérifiez l’accès avant de partir.',
+ src:'position : waymarking.com ; espèces : spot-de-peche.com'},
+{id:'deauville-plage',kind:'plage',nom:'Plage ouest de Deauville',lat:49.35999,lon:0.06394,pos:'plage',facing:0,fonds:['sable'],expo:'expose',stage:'mont',tideBias:1,esp:['bar','maquereau'],
  note:'Bancs de sable : cherchez les gouttières. Au crépuscule, minnow noir récupéré lentement.',
- src:'pesketaer.fr, cherifaistesvalises.com, spot-de-peche.com'},
-{id:'villers-plage',nom:'Plage de Villers-sur-Mer',lat:49.3290,lon:-0.0010,pos:'approx',fonds:['sable'],expo:'expose',stage:'mont',tideBias:1,esp:['plie','bar'],
+ src:'position : fishipedia.fr ; pêche : pesketaer.fr, cherifaistesvalises.com, spot-de-peche.com'},
+{id:'villers-plage',kind:'plage',nom:'Plage Jean Mermoz (Villers-sur-Mer)',lat:49.3245,lon:-0.00427,pos:'plage',facing:0,fonds:['sable'],expo:'expose',stage:'mont',tideBias:1,esp:['plie','bar'],
  note:'Plage de surfcasting : plie aux appâts sur le sable, bar au montant.',
- src:'spot-de-peche.com'}
+ src:'position : fishipedia.fr ; espèces : spot-de-peche.com'}
 ];
 const PORTS=[{id:'honfleur',nom:'Honfleur',lat:49.418,lon:0.235},{id:'havre',nom:'Le Havre',lat:49.49,lon:0.108},{id:'trouville',nom:'Trouville-Deauville',lat:49.366,lon:0.075},{id:'etretat',nom:'Étretat',lat:49.708,lon:0.205},{id:'fecamp',nom:'Fécamp',lat:49.762,lon:0.372}];
 const COAST=[[-0.15,49.285,'sable'],[-0.11,49.295,'sable'],[-0.06,49.31,'roche'],[0.00,49.33,'sable'],[0.04,49.355,'sable'],[0.08,49.375,'sable'],[0.14,49.40,'vase'],[0.23,49.425,'vase'],[0.28,49.435,'vase'],[0.20,49.455,'vase'],[0.13,49.472,'beton'],[0.095,49.487,'galets'],[0.066,49.512,'roche'],[0.08,49.55,'roche'],[0.14,49.62,'galets'],[0.20,49.707,'galets'],[0.31,49.74,'galets'],[0.37,49.762,'beton'],[0.45,49.785,'galets']];
@@ -333,7 +351,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
 const prefs=Object.assign({base:'sat',marks:true,bathy:false,contours:false,substrate:false,spots:true,op:0.6},store.get('estran.map.prefs',{}));
-let mySpots=store.get('estran.myspots',[]),user=null,markers=[],toastT=null;
+let mySpots=store.get('estran.myspots',[]),posOv=store.get('estran.spotpos',{}),moving=null,user=null,markers=[],toastT=null;
 const warned={};
 
 /* Sources de tuiles. Les couches EMODnet sont des services WMS publics ; les noms de couches Contours et Nature des fonds sont à valider. */
@@ -384,7 +402,10 @@ map.on('error',e=>{
   if(['bathy','contours','substrate'].includes(id)&&!warned[id]){warned[id]=1;toast('La couche « '+({bathy:'profondeur',contours:'courbes de profondeur',substrate:'nature des fonds'}[id])+' » ne répond pas pour le moment.');}
 });
 map.on('zoom',()=>document.body.classList.toggle('z11',map.getZoom()>=11));
-map.on('click',e=>{if(e.originalEvent.target.closest&&e.originalEvent.target.closest('.mk'))return;closePanel();coordSheet(e.lngLat);});
+map.on('click',e=>{
+  if(e.originalEvent.target.closest&&e.originalEvent.target.closest('.mk'))return;
+  if(moving){const id=moving;moving=null;posOv[id]={lat:e.lngLat.lat,lon:e.lngLat.lng};store.set('estran.spotpos',posOv);refreshMarkers();spotSheet(id);toast('Position enregistrée sur cet appareil.');return;}
+  closePanel();coordSheet(e.lngLat);});
 
 /* Panneau des calques */
 function syncPanel(){
@@ -396,6 +417,13 @@ $('btnLayers').addEventListener('click',()=>{const h=$('panel').hidden;$('panel'
 document.querySelectorAll('input[name=base]').forEach(r=>r.addEventListener('change',()=>{prefs.base=r.value;applyLayers();}));
 [['l-marks','marks'],['l-bathy','bathy'],['l-contours','contours'],['l-substrate','substrate'],['l-spots','spots']].forEach(p=>$(p[0]).addEventListener('change',e=>{prefs[p[1]]=e.target.checked;applyLayers();}));
 $('op').addEventListener('input',e=>{prefs.op=e.target.value/100;applyLayers();});
+$('exp').addEventListener('click',async()=>{
+  const o={};Object.keys(posOv).forEach(k=>{o[k]=[+posOv[k].lat.toFixed(5),+posOv[k].lon.toFixed(5)];});
+  mySpots.forEach(s=>{o[s.id+' ('+s.nom+')']=[+s.lat.toFixed(5),+s.lon.toFixed(5)];});
+  const txt=Object.keys(o).length?JSON.stringify(o):'Aucune position corrigée pour l’instant.';
+  try{await navigator.clipboard.writeText(txt);toast('Positions copiées : collez-les dans la conversation.');}
+  catch(err){const n=$('expout');n.hidden=false;n.textContent=txt;}
+});
 syncPanel();
 
 /* Recherche de lieu (Nominatim / OpenStreetMap) */
@@ -418,14 +446,14 @@ $('res').addEventListener('click',e=>{
 /* Spots */
 const fmtKm=d=>d<10?d.toFixed(1).replace('.',',')+' km':Math.round(d)+' km';
 const fond=id=>FONDS[id];
-function allSpots(){return SPOTS.concat(mySpots.map(s=>Object.assign({my:true,expo:'expose',stage:'mont',tideBias:1,fonds:[],esp:['bar','lieu','maquereau'],note:'Spot ajouté par vous.'},s)));}
+function allSpots(){return SPOTS.map(s=>Object.assign({},s,posOv[s.id]||{})).concat(mySpots.map(s=>Object.assign({my:true,expo:'expose',stage:'mont',tideBias:1,fonds:[],esp:['bar','lieu','maquereau'],note:'Spot ajouté par vous.'},s)));}
 function refreshMarkers(){
   markers.forEach(m=>m.remove());markers=[];
   allSpots().forEach(sp=>{
     const a=actParts(Date.now(),sp).score,el=document.createElement('div');
     el.className='mk'+(sp.my?' my':'');if(!sp.my)el.style.background=scoreColor(a);
     el.setAttribute('role','button');el.setAttribute('aria-label',sp.nom+', activité '+a);el.innerHTML=a+'<span class="mn">'+esc(sp.nom)+'</span>';
-    el.addEventListener('click',ev=>{ev.stopPropagation();closePanel();spotSheet(sp.id);});
+    el.addEventListener('click',ev=>{ev.stopPropagation();if(moving)return;closePanel();spotSheet(sp.id);});
     markers.push(new maplibregl.Marker({element:el}).setLngLat([sp.lon,sp.lat]).addTo(map));
   });
   applyLayers();
@@ -450,9 +478,9 @@ function spotSheet(id){
    +(sp.fonds.length?'<div><h4>Nature des fonds</h4><div class="chips">'+sp.fonds.map(f=>'<span class="chip"><i class="dot" style="background:'+fond(f).c+'"></i>'+fond(f).n+'</span>').join('')+'</div></div>':'')
    +'<div><h4>Espèces ce mois-ci</h4><div class="chips">'+(pres.length?pres.map(x=>'<span class="chip">'+x.nom+(x.mois[m]===2?' ●':'')+'</span>').join(''):'<span class="muted small">Peu d’activité attendue.</span>')+'</div></div>'
    +(top?'<div class="card"><h4>Que lancer ici ? ('+top.nom+')</h4>'+top.leurres.slice(0,2).map(l=>'<div class="tip"><b>'+l.t+'</b><span class="muted">'+l.c+'</span></div>').join('')+'<div class="tip"><b>Appâts</b><span class="muted">'+top.appats.slice(0,3).join(', ')+'</span></div></div>':'')
-   +'<div class="note">'+esc(sp.note)+'</div>'+(sp.src?'<div class="small muted">Fiche établie d’après : '+esc(sp.src)+'.</div>':'')+(sp.my?'':'<div class="small muted">'+(sp.pos==='ok'?'Position relevée.':'Position approximative : vérifiez sur le satellite.')+'</div>')
+   +'<div class="note">'+esc(sp.note)+'</div>'+(sp.src?'<div class="small muted">Fiche établie d’après : '+esc(sp.src)+'.</div>':'')+(sp.my?'':'<div class="small muted">'+(posOv[sp.id]?'Position corrigée par vous.':sp.pos==='ouvrage'?'Position relevée sur l’ouvrage (source publiée).':'Position du centre de la plage (source publiée) : le trait de côte varie avec la marée, ajustez avec « Déplacer ».')+'</div>')
    +'<div class="grid2"><a class="btn" href="'+route(sp.lat,sp.lon)+'" target="_blank" rel="noopener">Itinéraire</a><button class="btn" data-fly="'+sp.lon+','+sp.lat+'">Zoomer ici</button></div>'
-   +(sp.my?'<button class="btn block" data-del="'+sp.id+'">Supprimer ce spot</button>':'')+'</div>');
+   +(sp.my?'<button class="btn block" data-del="'+sp.id+'">Supprimer ce spot</button>':'<button class="btn block" data-move="'+sp.id+'">Déplacer ce spot sur la carte</button>'+(posOv[sp.id]?'<button class="btn block" data-resetpos="'+sp.id+'">Rétablir la position d’origine</button>':''))+'</div>');
 }
 function coordSheet(ll){
   const lat=ll.lat,lon=ll.lng;
@@ -464,6 +492,8 @@ function coordSheet(ll){
 document.addEventListener('click',async e=>{
   const t=e.target;
   if(t.closest('[data-close]')){closeSheet();return;}
+  const mv=t.closest('[data-move]');if(mv){moving=mv.dataset.move;closeSheet();toast('Touchez la carte à l’emplacement exact du spot.');return;}
+  const rp=t.closest('[data-resetpos]');if(rp){delete posOv[rp.dataset.resetpos];store.set('estran.spotpos',posOv);refreshMarkers();spotSheet(rp.dataset.resetpos);return;}
   const fly=t.closest('[data-fly]');if(fly){const c=fly.dataset.fly.split(',').map(Number);map.flyTo({center:c,zoom:15});closeSheet();return;}
   const sv=t.closest('[data-save]');
   if(sv){
